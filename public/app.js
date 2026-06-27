@@ -1,45 +1,13 @@
 class AttendanceApp {
     constructor() {
-        this.ws = null;
         this.data = null;
         this.currentMobileIndex = 0;
         this.init();
     }
 
     init() {
-        this.setupWebSocket();
         this.loadWeekData();
         this.setupMobileSwipe();
-    }
-
-    setupWebSocket() {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `${protocol}//${window.location.host}/ws`;
-        
-        this.ws = new WebSocket(wsUrl);
-        
-        this.ws.onopen = () => {
-            console.log('WebSocket connected');
-        };
-        
-        this.ws.onmessage = (event) => {
-            const message = JSON.parse(event.data);
-            if (message.type === 'weekly_update') {
-                this.data = message.data;
-                this.renderWeekDays();
-            } else if (message.type === 'auto_reset') {
-                alert(message.message);
-            }
-        };
-        
-        this.ws.onclose = () => {
-            console.log('WebSocket disconnected, reconnecting...');
-            setTimeout(() => this.setupWebSocket(), 3000);
-        };
-        
-        this.ws.onerror = (error) => {
-            console.error('WebSocket error:', error);
-        };
     }
 
 
@@ -66,8 +34,8 @@ class AttendanceApp {
             if (!response.ok) {
                 throw new Error('Failed to add member');
             }
-            
-            // データは WebSocket 経由で更新される
+
+            await this.loadWeekData();
         } catch (error) {
             console.error('Failed to add member:', error);
             alert('メンバーの追加に失敗しました。もう一度お試しください。');
@@ -89,8 +57,8 @@ class AttendanceApp {
             if (!response.ok) {
                 throw new Error('Failed to delete member');
             }
-            
-            // データは WebSocket 経由で更新される
+
+            await this.loadWeekData();
         } catch (error) {
             console.error('Failed to delete member:', error);
             alert('メンバーの削除に失敗しました。もう一度お試しください。');
@@ -686,8 +654,8 @@ class AttendanceApp {
             if (!response.ok) {
                 throw new Error('Failed to update attendance');
             }
-            
-            // データはWebSocket経由で更新される
+
+            await this.loadWeekData();
         } catch (error) {
             console.error('Failed to update weekly attendance:', error);
             alert('更新に失敗しました。もう一度お試しください。');
@@ -723,8 +691,8 @@ class AttendanceApp {
             if (!response.ok) {
                 throw new Error('Failed to update member default');
             }
-            
-            // データはWebSocket経由で更新される
+
+            await this.loadWeekData();
         } catch (error) {
             console.error('Failed to update member default:', error);
             alert('デフォルト設定の更新に失敗しました。もう一度お試しください。');
